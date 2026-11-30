@@ -1349,7 +1349,7 @@ html.has-mobile-menu-open .site-header__logo { opacity: 1; transform: none; poin
 .gallery-card__brand {
   position: absolute; top: 1.25rem; right: 1.5rem;
   max-width: 4.5rem; max-height: 1.75rem; width: auto; height: auto;
-  filter: drop-shadow(0 0 0.2rem rgba(255,255,255,0.22)) drop-shadow(0 0 0.45rem rgba(255,255,255,0.14));
+  filter: brightness(0) invert(1); opacity: 0.85;
 }
 .gallery-card__title { font-family: var(--font-head); font-weight: 700; font-size: 1.0625rem; color: var(--fg); margin-bottom: 0.5rem; padding-right: 5rem; }
 .gallery-card__text { color: var(--fg-muted); font-size: 0.875rem; font-weight: 300; line-height: 1.6; }
