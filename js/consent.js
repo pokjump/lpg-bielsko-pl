@@ -126,13 +126,12 @@
       showBanner();
     }
 
-    var manageBtn = document.getElementById("cookieConsentManageBtn");
-    if (manageBtn) {
-      manageBtn.addEventListener("click", function () {
-        showBanner();
-        if (toggleBtn && optionsPanel) setOptionsExpanded(optionsPanel, toggleBtn, true);
-      });
-    }
+    document.addEventListener("click", function (e) {
+      if (!e.target || typeof e.target.closest !== "function") return;
+      if (!e.target.closest("#cookieConsentManageBtn")) return;
+      showBanner();
+      if (toggleBtn && optionsPanel) setOptionsExpanded(optionsPanel, toggleBtn, true);
+    });
   }
 
   if (document.readyState === "loading") {

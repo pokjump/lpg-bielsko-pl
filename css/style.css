@@ -177,6 +177,28 @@ img, video { -webkit-user-drag: none; user-select: none; -webkit-user-select: no
   }
 }
 
+/* ---------- page transitions ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: var(--ease-out);
+  }
+
+  main.is-page-leaving {
+    opacity: 0;
+    transition: opacity 0.16s var(--ease);
+  }
+  main.is-page-entering {
+    opacity: 0;
+  }
+  main.is-page-entered {
+    opacity: 1;
+    transition: opacity 0.24s var(--ease-out);
+  }
+}
+
 /* ---------- header ---------- */
 
 .site-header {

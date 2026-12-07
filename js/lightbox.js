@@ -1,4 +1,15 @@
+var lightboxCleanup = null;
+
+function cleanupLightbox() {
+  if (lightboxCleanup) {
+    lightboxCleanup();
+    lightboxCleanup = null;
+  }
+}
+
 function initLightbox() {
+  cleanupLightbox();
+
   var triggers = document.querySelectorAll("[data-lightbox]");
   var lightbox = document.getElementById("lightbox");
   if (!triggers.length || !lightbox) return;
@@ -41,11 +52,30 @@ function initLightbox() {
   function close() {
     lightbox.classList.remove("is-visible");
     document.body.style.overflow = "";
-    if (lastFocused) lastFocused.focus();
+    if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
     setTimeout(function () {
       lightbox.hidden = true;
       imgEl.src = "";
     }, 250);
+  }
+
+  function onPrev() {
+    if (groupIndex > 0) showAt(groupIndex - 1);
+  }
+
+  function onNext() {
+    if (groupIndex < group.length - 1) showAt(groupIndex + 1);
+  }
+
+  function onBackdropClick(e) {
+    if (e.target === lightbox) close();
+  }
+
+  function onKeydown(e) {
+    if (!lightbox.classList.contains("is-visible")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft" && groupIndex > 0) showAt(groupIndex - 1);
+    if (e.key === "ArrowRight" && groupIndex < group.length - 1) showAt(groupIndex + 1);
   }
 
   triggers.forEach(function (btn) {
@@ -54,26 +84,29 @@ function initLightbox() {
     });
   });
 
-  prevBtn.addEventListener("click", function () {
-    if (groupIndex > 0) showAt(groupIndex - 1);
-  });
-
-  nextBtn.addEventListener("click", function () {
-    if (groupIndex < group.length - 1) showAt(groupIndex + 1);
-  });
-
+  prevBtn.addEventListener("click", onPrev);
+  nextBtn.addEventListener("click", onNext);
   closeBtn.addEventListener("click", close);
+  lightbox.addEventListener("click", onBackdropClick);
+  document.addEventListener("keydown", onKeydown);
 
-  lightbox.addEventListener("click", function (e) {
-    if (e.target === lightbox) close();
-  });
-
-  document.addEventListener("keydown", function (e) {
-    if (!lightbox.classList.contains("is-visible")) return;
-    if (e.key === "Escape") close();
-    if (e.key === "ArrowLeft" && groupIndex > 0) showAt(groupIndex - 1);
-    if (e.key === "ArrowRight" && groupIndex < group.length - 1) showAt(groupIndex + 1);
-  });
+  lightboxCleanup = function () {
+    prevBtn.removeEventListener("click", onPrev);
+    nextBtn.removeEventListener("click", onNext);
+    closeBtn.removeEventListener("click", close);
+    lightbox.removeEventListener("click", onBackdropClick);
+    document.removeEventListener("keydown", onKeydown);
+    if (lightbox.classList.contains("is-visible")) {
+      lightbox.classList.remove("is-visible");
+      lightbox.hidden = true;
+      imgEl.src = "";
+      document.body.style.overflow = "";
+    }
+  };
 }
 
-document.addEventListener("DOMContentLoaded", initLightbox);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initLightbox);
+} else {
+  initLightbox();
+}

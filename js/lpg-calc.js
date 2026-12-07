@@ -1,6 +1,7 @@
 function initLpgCalc() {
   var calc = document.getElementById("lpgCalc");
-  if (!calc) return;
+  if (!calc || calc.dataset.calcInit === "1") return;
+  calc.dataset.calcInit = "1";
 
   var mileage = document.getElementById("calcMileage");
   var consumption = document.getElementById("calcConsumption");
