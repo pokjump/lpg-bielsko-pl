@@ -471,6 +471,63 @@ function initWorkshopFilm() {
     motion.addEventListener("change", syncTeaser);
   }
 
+  var playButton = dialog.querySelector(".film-player__play");
+  var seek = dialog.querySelector(".film-player__seek");
+  var time = dialog.querySelector(".film-player__time");
+  var seeking = false;
+
+  function formatTime(seconds) {
+    if (!isFinite(seconds) || seconds < 0) seconds = 0;
+    var whole = Math.floor(seconds);
+    var rest = whole % 60;
+    return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+
+  function syncPlayer() {
+    var duration = player.duration;
+    var ratio = isFinite(duration) && duration > 0 ? player.currentTime / duration : 0;
+    if (!seeking) seek.value = Math.round(ratio * 1000);
+    seek.style.setProperty("--progress", (seek.value / 10) + "%");
+    time.textContent = formatTime(player.currentTime) + " / " + formatTime(duration);
+  }
+
+  function syncPlayState() {
+    var playing = !player.paused && !player.ended;
+    playButton.classList.toggle("is-playing", playing);
+    playButton.setAttribute("aria-label", playing ? "Wstrzymaj" : "Odtwórz");
+  }
+
+  function togglePlay() {
+    if (player.paused || player.ended) player.play().catch(function () {});
+    else player.pause();
+  }
+
+  playButton.addEventListener("click", togglePlay);
+  player.addEventListener("click", togglePlay);
+  player.addEventListener("contextmenu", function (event) {
+    event.preventDefault();
+  });
+  ["play", "pause", "ended"].forEach(function (name) {
+    player.addEventListener(name, syncPlayState);
+  });
+  ["timeupdate", "durationchange", "loadedmetadata", "emptied"].forEach(function (name) {
+    player.addEventListener(name, syncPlayer);
+  });
+  seek.addEventListener("input", function () {
+    seeking = true;
+    if (isFinite(player.duration)) player.currentTime = seek.value / 1000 * player.duration;
+    syncPlayer();
+  });
+  seek.addEventListener("change", function () {
+    seeking = false;
+  });
+  dialog.addEventListener("keydown", function (event) {
+    if (event.key !== " " && event.key !== "k") return;
+    if (event.target.tagName === "BUTTON") return;
+    event.preventDefault();
+    togglePlay();
+  });
+
   function stopFilm() {
     player.pause();
     player.removeAttribute("src");

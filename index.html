@@ -32,7 +32,7 @@
 
 <link rel="stylesheet" href="css/fonts.css?v=c82c7579">
 <link rel="preload" as="image" href="images/warsztat-1600.webp" imagesrcset="images/warsztat-960.webp 960w, images/warsztat-1600.webp 1600w" imagesizes="(min-width: 1024px) 54rem, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=d05ce9c7">
+<link rel="stylesheet" href="css/style.css?v=0a82d896">
 
 <script type="application/ld+json">
 {
@@ -376,7 +376,17 @@
   <button class="film-dialog__close" type="button" aria-label="Zamknij film" autofocus>
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M5 5l14 14M19 5L5 19"/></svg>
   </button>
-  <video controls playsinline preload="none" aria-label="Auto Diag – usługi warsztatu"></video>
+  <div class="film-player">
+    <video class="film-player__video" playsinline preload="none" disablepictureinpicture disableremoteplayback aria-label="Auto Diag – usługi warsztatu"></video>
+    <div class="film-player__bar">
+      <button class="film-player__play" type="button" aria-label="Odtwórz">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+      </button>
+      <input class="film-player__seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Przewijanie filmu">
+      <span class="film-player__time">0:00 / 0:00</span>
+    </div>
+  </div>
 </dialog>
 
 <section id="o-nas" class="about">
@@ -770,7 +780,7 @@
   </div>
 </div>
 
-<script src="js/main.js?v=57dae049"></script>
+<script src="js/main.js?v=0e9f9f44"></script>
 <script src="js/consent.js?v=a390a704"></script>
 <script src="js/tracking.js?v=b3a6cda3"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d187a69e90bf447f9bc49c163aadb749"}'></script><!-- End Cloudflare Web Analytics -->
