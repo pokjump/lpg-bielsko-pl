@@ -542,9 +542,11 @@ function initWorkshopFilm() {
       link.addEventListener("click", function (event) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        var portrait = window.matchMedia("(orientation: portrait)").matches;
+        dialog.classList.toggle("is-portrait", portrait);
         dialog.showModal();
         teaser.pause();
-        player.src = link.href;
+        player.src = portrait ? dialog.dataset.portraitSrc : link.href;
         player.play().catch(function () {});
       });
     });
