@@ -22,6 +22,7 @@ function initPageContent() {
     initRevealAnimations,
     initCountUp,
     initHeroScanner,
+    initWorkshopFilm,
     initAboutVideos,
     loadAllEmbeds
   ].forEach(function (init) {
@@ -423,6 +424,89 @@ function initHeroScanner() {
   registerPageCleanup(function () {
     timers.forEach(clearTimeout);
     observer.disconnect();
+  });
+}
+
+function initWorkshopFilm() {
+  "use strict";
+  var dialog = document.querySelector(".film-dialog");
+  if (!dialog) return;
+
+  var player = dialog.querySelector("video");
+  var teaser = document.querySelector(".hero__teaser");
+  var toggle = document.querySelector(".hero__toggle");
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var connection = navigator.connection;
+  var visible = false;
+  var paused = false;
+  var observer;
+
+  function syncTeaser() {
+    if (!visible || paused || dialog.open || document.hidden || motion.matches ||
+        (connection && (connection.saveData || /2g/.test(connection.effectiveType)))) {
+      teaser.pause();
+      return;
+    }
+    if (!teaser.hasAttribute("src")) teaser.src = teaser.dataset.src;
+    teaser.play().catch(function () {});
+  }
+
+  teaser.addEventListener("playing", function () {
+    teaser.classList.add("is-ready");
+    toggle.hidden = false;
+  });
+  toggle.addEventListener("click", function () {
+    paused = !paused;
+    toggle.classList.toggle("is-paused", paused);
+    toggle.setAttribute("aria-label", paused ? "Wznów zwiastun" : "Wstrzymaj zwiastun");
+    syncTeaser();
+  });
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      syncTeaser();
+    });
+    observer.observe(teaser);
+    document.addEventListener("visibilitychange", syncTeaser);
+    motion.addEventListener("change", syncTeaser);
+  }
+
+  function stopFilm() {
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+    syncTeaser();
+  }
+
+  // Bez obsługi dialogu linki otwierają plik MP4 bezpośrednio.
+  if (typeof dialog.showModal === "function") {
+    document.querySelectorAll("[data-film-open]").forEach(function (link) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        dialog.showModal();
+        teaser.pause();
+        player.src = link.href;
+        player.play().catch(function () {});
+      });
+    });
+    dialog.querySelector(".film-dialog__close").addEventListener("click", function () {
+      dialog.close();
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", stopFilm);
+  }
+
+  registerPageCleanup(function () {
+    visible = false;
+    if (observer) observer.disconnect();
+    document.removeEventListener("visibilitychange", syncTeaser);
+    motion.removeEventListener("change", syncTeaser);
+    teaser.pause();
+    if (dialog.open) dialog.close();
   });
 }
 
