@@ -45,11 +45,19 @@ const errors = [];
 let checks = 0;
 
 async function get(url, method) {
-  return fetch(url, {
-    method: method || 'GET',
-    redirect: 'manual',
-    headers: { 'user-agent': 'site-smoke-test' },
-  });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, {
+        method: method || 'GET',
+        redirect: 'manual',
+        headers: { 'user-agent': 'site-smoke-test' },
+        signal: AbortSignal.timeout(30000),
+      });
+    } catch (e) {
+      if (attempt >= 4) throw new Error(`${url}: ${e.cause ? e.cause.code || e.cause.message : e.message}`);
+      await new Promise((r) => setTimeout(r, attempt * 5000));
+    }
+  }
 }
 
 async function expectPage(url) {
