@@ -11,6 +11,8 @@ const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim().replace(prod, origin));
 
 const redirects = [
+  ['/index.html', '/'],
+  ['/index', '/'],
   ['/haki-holownicze.html', '/haki-holownicze'],
   ['/instalacje-lpg.html', '/instalacje-lpg'],
   ['/kontakt.html', '/#kontakt'],
