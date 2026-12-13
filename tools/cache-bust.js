@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const assetDirs = ['css', 'js'];
 
 function hashFile(filePath) {
-  const data = fs.readFileSync(filePath);
+  const data = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
   return crypto.createHash('sha1').update(data).digest('hex').slice(0, 8);
 }
 
