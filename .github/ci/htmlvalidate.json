@@ -1,0 +1,14 @@
+{
+  "root": true,
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "tel-non-breaking": "off",
+    "no-inline-style": "off",
+    "no-implicit-button-type": "warn",
+    "unique-landmark": "warn",
+    "aria-label-misuse": "warn",
+    "multiple-labeled-controls": "warn",
+    "element-permitted-content": "warn",
+    "attribute-allowed-values": "warn"
+  }
+}

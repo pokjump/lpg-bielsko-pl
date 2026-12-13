@@ -1,0 +1,64 @@
+name: Testy
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  cache-bust:
+    name: Hashe cache-bust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tools/cache-bust.js
+      - name: Hashe aktualne
+        run: |
+          if ! git diff --exit-code -- '*.html'; then
+            echo "::error::Nieaktualne hashe ?v=. Uruchom node tools/cache-bust.js i zacommituj zmiany."
+            exit 1
+          fi
+
+  spojnosc:
+    name: Spojnosc stron
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node .github/ci/check-site.js
+
+  html:
+    name: Walidacja HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npx --yes html-validate@11 -c .github/ci/htmlvalidate.json $(ls *.html | grep -v '^google')
+
+  linki:
+    name: Linki
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --config .github/ci/lychee.toml
+            --root-dir ${{ github.workspace }}
+            ${{ github.event_name != 'schedule' && '--offline' || '' }}
+            --no-progress
+            './*.html'
+          fail: true
+          jobSummary: true
