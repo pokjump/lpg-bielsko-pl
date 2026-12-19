@@ -38,6 +38,7 @@ function initApp() {
   [
     initHeader,
     initServicesDropdown,
+    initXmas,
     initPageContent,
     initRouter,
     function () {
@@ -988,4 +989,344 @@ function initRouter() {
   });
 }
 
+function isXmasSeason(date) {
+  var m = date.getMonth();
+  var d = date.getDate();
+  return (m === 11 && d >= 1) || (m === 0 && d <= 6);
+}
 
+function xmasRandom(seed) {
+  var s = seed >>> 0;
+  return function () {
+    s = (s + 0x6d2b79f5) >>> 0;
+    var t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function xmasNum(n) {
+  return n.toFixed(1);
+}
+
+function initXmas() {
+  if (!isXmasSeason(new Date())) return;
+  var header = document.getElementById("siteHeader");
+  if (header && !header.querySelector(".xmas-lights")) {
+    initXmasLights(header);
+    initXmasCaps(header);
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  initXmasSnow();
+}
+
+function initXmasLights(header) {
+  var svgNS = "http://www.w3.org/2000/svg";
+  var colors = ["red", "gold", "green", "blue", "warm"];
+  var strip = document.createElement("div");
+  strip.className = "xmas-lights";
+  strip.setAttribute("aria-hidden", "true");
+  header.insertBefore(strip, header.firstChild);
+
+  var builtWidth = 0;
+  function build() {
+    var width = strip.clientWidth || window.innerWidth;
+    if (width === builtWidth) return;
+    builtWidth = width;
+    strip.textContent = "";
+
+    var rand = xmasRandom(7);
+    var span = width < 768 ? 86 : 116;
+    var top = 1.5;
+    var segments = Math.ceil(width / span) + 1;
+    var x0 = -span / 2;
+    var d = "M" + xmasNum(x0) + " " + top;
+    var bulbs = [];
+
+    for (var i = 0; i < segments; i++) {
+      var x1 = x0 + span;
+      var sag = 8 + rand() * 4;
+      var cx = (x0 + x1) / 2;
+      var cy = top + sag * 2;
+      d += " Q" + xmasNum(cx) + " " + xmasNum(cy) + " " + xmasNum(x1) + " " + top;
+      [0.3, 0.72].forEach(function (base) {
+        var t = base + (rand() - 0.5) * 0.08;
+        var u = 1 - t;
+        bulbs.push({
+          x: u * u * x0 + 2 * u * t * cx + t * t * x1,
+          y: u * u * top + 2 * u * t * cy + t * t * top,
+          a: Math.atan2(2 * u * (cy - top) + 2 * t * (top - cy), 2 * u * (cx - x0) + 2 * t * (x1 - cx)) * 180 / Math.PI
+        });
+      });
+      x0 = x1;
+    }
+
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "xmas-lights__wire");
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", "32");
+    svg.setAttribute("viewBox", "0 0 " + width + " 32");
+    svg.setAttribute("focusable", "false");
+    ["xmas-lights__cord", "xmas-lights__twist"].forEach(function (cls) {
+      var path = document.createElementNS(svgNS, "path");
+      path.setAttribute("class", cls);
+      path.setAttribute("d", d);
+      svg.appendChild(path);
+    });
+    strip.appendChild(svg);
+
+    var offset = Math.floor(rand() * colors.length);
+    bulbs.forEach(function (b, idx) {
+      if (b.x < -12 || b.x > width + 12) return;
+      var bulb = document.createElement("span");
+      bulb.className = "xmas-lights__bulb xmas-lights__bulb--" + colors[(idx + offset) % colors.length];
+      bulb.style.left = xmasNum(b.x) + "px";
+      bulb.style.top = xmasNum(b.y - 1) + "px";
+      bulb.style.transform = "rotate(" + xmasNum(b.a * 0.8) + "deg)";
+      var swing = document.createElement("span");
+      swing.className = "xmas-lights__swing";
+      swing.style.animationDuration = xmasNum(3.6 + rand() * 2.8) + "s";
+      swing.style.animationDelay = "-" + xmasNum(rand() * 6) + "s";
+      var glass = document.createElement("span");
+      glass.className = "xmas-lights__glass";
+      glass.style.setProperty("--twinkle", xmasNum(2.8 + rand() * 3.4) + "s");
+      glass.style.setProperty("--twinkle-delay", "-" + xmasNum(rand() * 6) + "s");
+      swing.appendChild(glass);
+      bulb.appendChild(swing);
+      strip.appendChild(bulb);
+    });
+  }
+
+  build();
+  window.addEventListener("resize", build, { passive: true });
+}
+
+function xmasCapPath(w, rand) {
+  var base = 6;
+  var n = Math.max(4, Math.round(w / 11));
+  var pts = [];
+  for (var i = 0; i <= n; i++) {
+    var taper = Math.pow(Math.sin(Math.PI * i / n), 0.6);
+    pts.push([w * i / n, base - taper * (1.8 + rand() * 2.8)]);
+  }
+  var d = "M0 " + base;
+  d += " L" + xmasNum((pts[0][0] + pts[1][0]) / 2) + " " + xmasNum((pts[0][1] + pts[1][1]) / 2);
+  for (var j = 1; j < n; j++) {
+    d += " Q" + xmasNum(pts[j][0]) + " " + xmasNum(pts[j][1]) + " " + xmasNum((pts[j][0] + pts[j + 1][0]) / 2) + " " + xmasNum((pts[j][1] + pts[j + 1][1]) / 2);
+  }
+  d += " L" + xmasNum(w) + " " + base;
+
+  var x = w;
+  d += " L" + xmasNum(w) + " " + (base + 0.5);
+  while (x > 0) {
+    var nx = Math.max(0, x - (10 + rand() * 14));
+    var ny = base + 0.5 + Math.pow(Math.sin(Math.PI * nx / w), 0.6) * (0.8 + rand() * 1.4);
+    var mx = xmasNum((x + nx) / 2);
+    if (nx > 12 && nx < w - 12 && rand() < 0.3) {
+      var drop = 3.5 + rand() * 4.5;
+      var hw = 1.6 + rand() * 1.4;
+      d += " Q" + mx + " " + xmasNum(ny + 0.8) + " " + xmasNum(nx + hw) + " " + xmasNum(ny);
+      d += " C" + xmasNum(nx + hw) + " " + xmasNum(ny + drop) + " " + xmasNum(nx - hw) + " " + xmasNum(ny + drop) + " " + xmasNum(nx - hw) + " " + xmasNum(ny);
+      x = nx - hw;
+    } else {
+      d += " Q" + mx + " " + xmasNum(ny + 0.8) + " " + xmasNum(nx) + " " + xmasNum(ny);
+      x = nx;
+    }
+  }
+  return d + " Z";
+}
+
+function initXmasCaps(header) {
+  var svgNS = "http://www.w3.org/2000/svg";
+  var caps = [];
+  var targets = header.querySelectorAll(".site-header__nav, .site-header__cta, .site-header__actions");
+  Array.prototype.forEach.call(targets, function (el, i) {
+    el.classList.add("has-xmas-cap");
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "xmas-cap");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("preserveAspectRatio", "none");
+    var path = document.createElementNS(svgNS, "path");
+    svg.appendChild(path);
+    el.appendChild(svg);
+    caps.push({ svg: svg, path: path, seed: 11 + i * 17, width: 0 });
+  });
+
+  function build() {
+    caps.forEach(function (cap) {
+      var w = cap.svg.getBoundingClientRect().width;
+      if (!w || Math.abs(w - cap.width) < 1) return;
+      cap.width = w;
+      cap.svg.setAttribute("viewBox", "0 0 " + xmasNum(w) + " 16");
+      cap.path.setAttribute("d", xmasCapPath(w, xmasRandom(cap.seed)));
+    });
+  }
+
+  build();
+  window.addEventListener("resize", build, { passive: true });
+}
+
+function initXmasSnow() {
+  var canvas = document.createElement("canvas");
+  canvas.className = "xmas-snow";
+  canvas.setAttribute("aria-hidden", "true");
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  document.body.appendChild(canvas);
+
+  var color = getComputedStyle(document.documentElement).getPropertyValue("--xmas-snow").trim() || "#ffffff";
+  var sprite = document.createElement("canvas");
+  sprite.width = 64;
+  sprite.height = 64;
+  var sctx = sprite.getContext("2d");
+  var grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(0, 0, 0, 1)");
+  grad.addColorStop(0.42, "rgba(0, 0, 0, 0.95)");
+  grad.addColorStop(0.7, "rgba(0, 0, 0, 0.3)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, 64, 64);
+  sctx.globalCompositeOperation = "source-in";
+  sctx.fillStyle = color;
+  sctx.fillRect(0, 0, 64, 64);
+
+  var flakes = [];
+  var bokeh = [];
+  var width = 0;
+  var height = 0;
+  var rafId = null;
+  var last = 0;
+  var started = 0;
+  var time = 0;
+  var scrollShift = 0;
+  var lastScroll = window.scrollY;
+  var pointer = { x: -9999, y: -9999 };
+  var repel = 90;
+
+  function makeFlake(fromTop) {
+    var z = Math.pow(Math.random(), 1.35);
+    return {
+      x: Math.random() * width,
+      y: fromTop ? -12 - Math.random() * 40 : Math.random() * height,
+      z: z,
+      size: 5 + z * 8 + z * z * 6,
+      a: 0.45 + z * 0.45,
+      vx: 0,
+      vy: 11 + z * 40,
+      sway: 5 + z * 18,
+      phase: Math.random() * Math.PI * 2,
+      freq: 0.25 + Math.random() * 0.55
+    };
+  }
+
+  function makeBokeh(fromTop) {
+    return {
+      x: Math.random() * width,
+      y: fromTop ? -40 : Math.random() * height,
+      z: 1.4,
+      size: 22 + Math.random() * 16,
+      a: 0.06 + Math.random() * 0.05,
+      vx: 0,
+      vy: 55 + Math.random() * 20,
+      sway: 24 + Math.random() * 16,
+      phase: Math.random() * Math.PI * 2,
+      freq: 0.2 + Math.random() * 0.2
+    };
+  }
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var target = Math.round(Math.min(120, Math.max(28, width * height / 14000)));
+    while (flakes.length < target) flakes.push(makeFlake(false));
+    flakes.length = target;
+    var bokehTarget = width >= 1024 ? 3 : 0;
+    while (bokeh.length < bokehTarget) bokeh.push(makeBokeh(false));
+    bokeh.length = bokehTarget;
+  }
+
+  function step(list, i, dt, wind, shift, fade, respawn) {
+    var f = list[i];
+    f.phase += f.freq * dt;
+    var dx = f.x - pointer.x;
+    var dy = f.y - pointer.y;
+    var d2 = dx * dx + dy * dy;
+    if (d2 < repel * repel && d2 > 1) {
+      var dist = Math.sqrt(d2);
+      var force = (1 - dist / repel) * 320 * (0.4 + f.z);
+      f.vx += dx / dist * force * dt;
+      f.y += dy / dist * force * dt * 0.15;
+    }
+    f.vx *= Math.exp(-2.4 * dt);
+    f.x += (wind * (0.35 + f.z) + f.vx) * dt;
+    f.y += f.vy * dt - shift * (0.06 + f.z * 0.22);
+    if (f.y > height + f.size) {
+      list[i] = respawn(true);
+      return;
+    }
+    if (f.y < -60) f.y += height + 80;
+    if (f.x < -f.size) f.x += width + f.size * 2;
+    else if (f.x > width + f.size) f.x -= width + f.size * 2;
+    ctx.globalAlpha = f.a * fade;
+    var s = f.size;
+    ctx.drawImage(sprite, f.x + Math.sin(f.phase) * f.sway - s / 2, f.y - s / 2, s, s);
+  }
+
+  function frame(now) {
+    if (!started) started = now;
+    var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    time += dt;
+    var fade = Math.min(1, (now - started) / 2500);
+    var wind = 9 * Math.sin(time * 0.13) + 5 * Math.sin(time * 0.41 + 1.7) + 3 * Math.sin(time * 0.9 + 0.4);
+    var shift = Math.max(-200, Math.min(200, scrollShift));
+    scrollShift = 0;
+    ctx.clearRect(0, 0, width, height);
+    for (var i = 0; i < flakes.length; i++) step(flakes, i, dt, wind, shift, fade, makeFlake);
+    for (var j = 0; j < bokeh.length; j++) step(bokeh, j, dt, wind, shift, fade, makeBokeh);
+    ctx.globalAlpha = 1;
+    rafId = window.requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (rafId === null) {
+      last = 0;
+      rafId = window.requestAnimationFrame(frame);
+    }
+  }
+
+  function stop() {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("scroll", function () {
+    var y = window.scrollY;
+    scrollShift += y - lastScroll;
+    lastScroll = y;
+  }, { passive: true });
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse") return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", function () {
+    pointer.x = -9999;
+    pointer.y = -9999;
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stop();
+    else start();
+  });
+  start();
+}

@@ -53,6 +53,19 @@
   --film-control: 2.75rem;
   --film-shade: rgba(0, 0, 0, 0.78);
   --film-backdrop: rgba(0, 0, 0, 0.92);
+
+  --xmas-wire:        #1d3327;
+  --xmas-wire-hi:     #3d6650;
+  --xmas-socket-lo:   #262d29;
+  --xmas-socket-hi:   #7d8a82;
+  --xmas-glass-hi:    rgba(255, 255, 255, 0.9);
+  --xmas-red:         #ff3b3b;
+  --xmas-gold:        #ffc23d;
+  --xmas-green:       #2fe08a;
+  --xmas-blue:        #4a9dff;
+  --xmas-warm:        #ffe6ad;
+  --xmas-snow:        #eef5f8;
+  --xmas-cap-shadow:  rgba(0, 0, 0, 0.45);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1431,6 +1444,79 @@ html:has(.film-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .site-header__dropdown-menu, .site-header__dropdown-link { transition-duration: 0.01s; transform: none; }
   .site-header__dropdown-menu { transform: translate(-50%, 0); }
+}
+
+.xmas-snow { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; }
+
+.xmas-lights {
+  position: absolute; top: 0; left: 0; right: 0; z-index: -1;
+  height: 3rem; overflow: hidden; pointer-events: none;
+}
+.xmas-lights__wire { position: absolute; top: 0; left: 0; overflow: visible; }
+.xmas-lights__cord { fill: none; stroke: var(--xmas-wire); stroke-width: 2.4; stroke-linecap: round; }
+.xmas-lights__twist { fill: none; stroke: var(--xmas-wire-hi); stroke-width: 0.9; stroke-dasharray: 2.5 3.5; stroke-linecap: round; }
+.xmas-lights__bulb {
+  --bulb: var(--xmas-gold);
+  position: absolute; width: 0.5625rem; height: 1.25rem; margin-left: -0.28125rem; transform-origin: 50% 0;
+}
+.xmas-lights__bulb--red { --bulb: var(--xmas-red); }
+.xmas-lights__bulb--gold { --bulb: var(--xmas-gold); }
+.xmas-lights__bulb--green { --bulb: var(--xmas-green); }
+.xmas-lights__bulb--blue { --bulb: var(--xmas-blue); }
+.xmas-lights__bulb--warm { --bulb: var(--xmas-warm); }
+.xmas-lights__swing {
+  position: absolute; inset: 0; transform-origin: 50% 0;
+  animation: xmas-swing 4.8s var(--ease-in-out) infinite alternate;
+}
+.xmas-lights__swing::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 0.375rem; height: 0.3125rem; margin-left: -0.1875rem;
+  border-radius: 1px 1px 2px 2px;
+  background: linear-gradient(90deg, var(--xmas-socket-lo), var(--xmas-socket-hi) 45%, var(--xmas-socket-lo));
+}
+.xmas-lights__glass {
+  position: absolute; top: 0.25rem; left: 0; width: 100%; height: 0.875rem;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background:
+    radial-gradient(circle at 34% 26%, var(--xmas-glass-hi) 0 9%, transparent 30%),
+    radial-gradient(ellipse 85% 75% at 50% 45%, color-mix(in srgb, var(--bulb) 50%, var(--fg)) 0%, var(--bulb) 48%, color-mix(in srgb, var(--bulb) 62%, var(--surface-lowest)) 100%);
+  box-shadow: 0 0 4px 0 var(--bulb);
+}
+.xmas-lights__glass::before {
+  content: ""; position: absolute; top: 55%; left: 50%; z-index: -1; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--bulb) 50%, transparent) 0%, color-mix(in srgb, var(--bulb) 14%, transparent) 38%, transparent 70%);
+  animation: xmas-halo var(--twinkle, 3.6s) var(--ease-in-out) var(--twinkle-delay, 0s) infinite;
+}
+.xmas-lights__glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+  background: color-mix(in srgb, var(--bulb) 30%, var(--surface-lowest));
+  animation: xmas-dim var(--twinkle, 3.6s) var(--ease-in-out) var(--twinkle-delay, 0s) infinite;
+}
+@keyframes xmas-swing {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes xmas-halo {
+  0%, 38%, 100% { opacity: 1; }
+  52% { opacity: 0.2; }
+  68% { opacity: 0.9; }
+}
+@keyframes xmas-dim {
+  0%, 38%, 100% { opacity: 0; }
+  52% { opacity: 0.6; }
+  68% { opacity: 0.08; }
+}
+
+.has-xmas-cap { position: relative; }
+.xmas-cap {
+  position: absolute; top: -0.375rem; left: 0.75rem; z-index: 2; width: calc(100% - 1.5rem); height: 1rem;
+  overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 1.5px var(--xmas-cap-shadow));
+}
+.site-header__cta > .xmas-cap { left: 1rem; width: calc(100% - 2rem); }
+.xmas-cap path { fill: var(--xmas-snow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights__swing, .xmas-lights__glass::before, .xmas-lights__glass::after { animation: none; }
 }
 
 /* ---------- hierarchia numerów telefonu ---------- */
