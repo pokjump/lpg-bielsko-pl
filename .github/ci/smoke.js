@@ -54,8 +54,8 @@ async function get(url, method) {
         signal: AbortSignal.timeout(30000),
       });
     } catch (e) {
-      if (attempt >= 4) throw new Error(`${url}: ${e.cause ? e.cause.code || e.cause.message : e.message}`);
-      await new Promise((r) => setTimeout(r, attempt * 5000));
+      if (attempt >= 7) throw new Error(`${url}: ${e.cause ? e.cause.code || e.cause.message : e.message}`);
+      await new Promise((r) => setTimeout(r, attempt * 10000));
     }
   }
 }
