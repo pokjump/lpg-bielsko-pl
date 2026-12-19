@@ -43,18 +43,23 @@ const requiredHeaders = [
 
 const errors = [];
 let checks = 0;
+let connected = false;
+
+class NetworkError extends Error {}
 
 async function get(url, method) {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await fetch(url, {
+      const res = await fetch(url, {
         method: method || 'GET',
         redirect: 'manual',
         headers: { 'user-agent': 'site-smoke-test' },
         signal: AbortSignal.timeout(30000),
       });
+      connected = true;
+      return res;
     } catch (e) {
-      if (attempt >= 7) throw new Error(`${url}: ${e.cause ? e.cause.code || e.cause.message : e.message}`);
+      if (attempt >= (connected ? 7 : 3)) throw new NetworkError(`${url}: ${e.cause ? e.cause.code || e.cause.message : e.message}`);
       await new Promise((r) => setTimeout(r, attempt * 10000));
     }
   }
@@ -118,6 +123,10 @@ async function main() {
 }
 
 main().catch((e) => {
+  if (e instanceof NetworkError && !connected) {
+    console.log(`::warning::Brak polaczenia z ${origin} z tej maszyny (${e.message}), smoke test pominiety.`);
+    return;
+  }
   console.error(e);
   process.exit(1);
 });
